@@ -15,7 +15,7 @@ export default function Login() {
     setErrorMsg('');
     const { error } = await insforge.auth.signInWithOAuth({
       provider: 'google',
-      redirectTo: window.location.origin
+      redirectTo: `${window.location.origin}/Apps-open/`
     });
     if (error) {
        setErrorMsg(error.message);
