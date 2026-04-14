@@ -427,6 +427,10 @@
   }
 }
 
+.mobile-section-header {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .app-layout {
     flex-direction: column;
@@ -436,98 +440,91 @@
     max-width: 100vw;
   }
   
-  /* Convert Sidebar to Mobile Bottom Nav */
-  .sidebar {
-    width: 100%;
-    height: 70px;
-    padding: 0;
-    position: fixed;
-    bottom: 0;
-    left: 0;
+  /* Hide desktop-only elements */
+  .desktop-only { display: none !important; }
+  .mobile-hidden { display: none !important; }
+
+  /* Mobile section header to match wireframe "Name >" */
+  .mobile-section-header {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    background: rgba(18, 14, 15, 0.95);
-    backdrop-filter: blur(10px);
-    border-right: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    z-index: 1000;
-  }
-  
-  .sidebar > div:first-child {
-    display: flex;
-    width: 100%;
-    justify-content: center;
-  }
-  
-  /* Hide unnecessary sidebar items on mobile */
-  .logo-container, 
-  .friend-group-btn, 
-  .menu-bottom,
-  .menu-item span {
-    display: none;
-  }
-  
-  .menu-group {
-    flex-direction: row;
     justify-content: space-between;
-    width: 100%;
-    max-width: 100vw;
-    padding: 0 1rem;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    margin-top: 1.5rem;
+    color: var(--text-primary);
   }
-  
-  .menu-item {
-    justify-content: center;
-    padding: 1rem;
-    flex: 1;
-  }
-  
-  .active-indicator {
-    height: 4px;
-    width: 16px;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  
-  .menu-item.active div[style] {
-    margin-left: 0 !important;
+  .mobile-section-header:first-of-type {
+    margin-top: 0;
   }
 
   /* Main Content Layout Adjustments */
   .main-content {
     padding: 1rem;
-    padding-bottom: 90px; /* Space for bottom nav */
-    overflow-y: visible; /* Let app-layout handle scroll */
+    padding-bottom: 120px; /* Space for large floating bottom nav */
+    overflow-y: visible;
   }
 
+  /* Top Nav matching wireframe search + button side-by-side */
   .top-nav {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     margin-bottom: 1.5rem;
-    gap: 1rem;
+    gap: 0.5rem;
   }
 
   .search-container {
-    width: 100%;
-    max-width: 100%;
+    flex: 1;
+    width: auto;
+    max-width: none;
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
   }
 
   .nav-actions {
+    flex: none;
     justify-content: flex-end;
+    gap: 0;
   }
-  
-  .user-name {
+
+  .nav-actions .icon-btn {
+    background: rgba(255, 255, 255, 0.1);
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .user-name, 
+  .user-profile {
     display: none;
   }
 
+  /* Transform Hero into horizontal scroll */
   .hero-wrapper {
-    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    gap: 1rem;
+    margin-bottom: 1rem;
     min-height: auto;
+    width: calc(100vw - 2rem);
+    padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch;
   }
-
+  .hero-wrapper::-webkit-scrollbar { display: none; }
+  
   .hero-main {
+    flex: 0 0 85%;
+    scroll-snap-align: center;
     padding: 1.5rem;
     min-height: 250px;
     border-radius: 16px;
@@ -538,7 +535,10 @@
   }
   
   .hero-side {
-    width: 100%;
+    width: auto;
+    flex: 0 0 85%;
+    flex-direction: column;
+    scroll-snap-align: center;
   }
   .details-card {
     padding: 1.5rem;
@@ -546,19 +546,90 @@
   }
   
   .side-thumbnails {
-    display: none; /* Hide confusing thumbnails on ultra-mobile to save space */
+    display: none;
   }
 
-  /* Make sure Special Offers grid items don't break */
+  /* Transform Offers into horizontal scroll */
   .offers-grid {
-    display: grid;
-    grid-template-columns: 1fr;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    flex-wrap: nowrap;
     gap: 1rem;
+    width: calc(100vw - 2rem);
+    padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch;
   }
+  .offers-grid::-webkit-scrollbar { display: none; }
   
   .offer-card {
+    flex: 0 0 160px; /* match wireframe vertical rectangular cards */
     height: 220px;
+    scroll-snap-align: center;
     background-size: cover;
     background-position: center;
+  }
+
+  /* Floating Bottom Nav matching wireframe */
+  .sidebar {
+    width: 90%;
+    height: 60px;
+    padding: 0;
+    position: fixed;
+    bottom: 24px;
+    left: 5%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background: rgba(18, 14, 15, 0.95);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 40px;
+    z-index: 1000;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  
+  .sidebar > div:first-child {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .logo-container, 
+  .friend-group-btn, 
+  .menu-bottom,
+  .menu-item span {
+    display: none;
+  }
+  
+  .menu-group {
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    padding: 0 0.5rem;
+  }
+  
+  .menu-item {
+    justify-content: center;
+    padding: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: transparent;
+    transition: background 0.2s;
+  }
+  
+  .active-indicator {
+    display: none;
+  }
+  
+  .menu-item.active {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  
+  .menu-item.active div[style] {
+    margin-left: 0 !important;
   }
 }

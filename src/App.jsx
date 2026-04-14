@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Search, Bell, ChevronDown, MonitorPlay, 
   Library, Users, MessageSquare, Settings, HelpCircle,
-  Plus, Upload
+  Plus, Upload, ChevronRight
 } from 'lucide-react';
 import { insforge } from './insforge';
 import Login from './Login';
@@ -27,23 +27,12 @@ function App() {
         console.error("Auth init error:", err);
         setLoading(false);
       });
-
-    let subscription = null;
-    try {
-      const result = insforge.auth.onAuthStateChange((_event, sessionObj) => {
-        const u = sessionObj?.user;
-        setSession(u ? true : false);
-        setCurrentUser(u || null);
-      });
-      subscription = result?.data?.subscription || result?.subscription || result;
-    } catch (e) {
-      console.error("Auth state change error:", e);
-    }
-
-    return () => {
-      if (subscription?.unsubscribe) subscription.unsubscribe();
-    };
   }, []);
+
+  const handleLoginSuccess = (user) => {
+    setSession(true);
+    setCurrentUser(user);
+  };
 
   const handleSignOut = async () => {
     await insforge.auth.signOut();
@@ -76,7 +65,7 @@ function App() {
   }
 
   if (!session) {
-    return <Login />;
+    return <Login onLogin={handleLoginSuccess} />;
   }
 
   return (
@@ -135,7 +124,7 @@ function App() {
           </div>
 
           <div className="nav-actions">
-            <button className="icon-btn">
+            <button className="icon-btn mobile-hidden">
               <Bell size={20} />
               <div className="notification-dot"></div>
             </button>
@@ -155,6 +144,12 @@ function App() {
           <UploadAdmin />
         ) : (
           <>
+            {/* MOBILE HERO HEADER */}
+            <div className="mobile-section-header">
+              <span>Featured</span>
+              <ChevronRight size={18} />
+            </div>
+
             {/* HERO SECTION */}
             <section className="hero-wrapper">
               <div className="hero-main" style={{ backgroundImage: "linear-gradient(180deg, rgba(20,10,12,0.1) 0%, rgba(20,10,12,0.9) 100%), url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80')" }}>
@@ -206,9 +201,15 @@ function App() {
               </div>
             </section>
 
+            {/* MOBILE OFFERS HEADER */}
+            <div className="mobile-section-header">
+              <span>Special offers</span>
+              <ChevronRight size={18} />
+            </div>
+
             {/* SPECIAL OFFERS GRID */}
             <section className="offers-section">
-              <div className="offers-header">
+              <div className="offers-header desktop-only">
                 <h3 className="offers-title">Special offers</h3>
                 <span className="learn-more">Learn more</span>
               </div>

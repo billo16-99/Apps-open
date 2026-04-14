@@ -1,0 +1,1 @@
+import { createClient } from '@insforge/sdk'; const c = createClient({baseUrl: 'http://localhost', anonKey: 'key'}); c.auth.tokenManager.onTokenChange = () =; console.log('methods on token:', Object.getOwnPropertyNames(Object.getPrototypeOf(c.auth.tokenManager)));  
