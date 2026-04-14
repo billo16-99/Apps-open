@@ -3,20 +3,52 @@ import { insforge } from './insforge';
 
 export default function UploadAdmin() {
   const [loading, setLoading] = useState(false);
+  const [imgUploading, setImgUploading] = useState(false);
+  const [imgPreview, setImgPreview] = useState(null);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   
+  const [customGroup, setCustomGroup] = useState('');
+  const [showCustom, setShowCustom] = useState(false);
+
+  const PRESET_GROUPS = ['Free', 'Pro'];
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     img: '',
     price: '',
     terabox_url: '',
-    tags: ''
+    tags: '',
+    group: ''
   });
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Show local preview immediately
+    setImgPreview(URL.createObjectURL(file));
+    setImgUploading(true);
+    setErrorMsg('');
+
+    const { data, error } = await insforge.storage
+      .from('game-covers')
+      .uploadAuto(file);
+
+    setImgUploading(false);
+
+    if (error) {
+      setErrorMsg('Image upload failed: ' + error.message);
+      setImgPreview(null);
+      return;
+    }
+
+    setFormData((prev) => ({ ...prev, img: data.url }));
   };
 
   const handleUpload = async (e) => {
@@ -39,7 +71,8 @@ export default function UploadAdmin() {
         img: formData.img,
         price: formData.price,
         terabox_url: formData.terabox_url,
-        tags: tagsArray
+        tags: tagsArray,
+        group: formData.group || null
       }]);
 
     if (error) {
@@ -47,8 +80,11 @@ export default function UploadAdmin() {
     } else {
       setSuccessMsg(`Successfully uploaded ${formData.title} to the Game Store!`);
       setFormData({
-        title: '', description: '', img: '', price: '', terabox_url: '', tags: ''
+        title: '', description: '', img: '', price: '', terabox_url: '', tags: '', group: ''
       });
+      setImgPreview(null);
+      setCustomGroup('');
+      setShowCustom(false);
     }
     setLoading(false);
   };
@@ -89,15 +125,119 @@ export default function UploadAdmin() {
           </div>
         </div>
 
+        {/* GROUP / TIER PICKER */}
         <div className="input-group">
-          <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Cover Image URL</label>
-          <input 
-            name="img" 
-            value={formData.img} 
-            onChange={handleInputChange} 
-            placeholder="https://images.unsplash.com/photo-..." 
-            required 
+          <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Access Group</label>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginBottom: showCustom ? '0.8rem' : 0 }}>
+            {PRESET_GROUPS.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => { setFormData((p) => ({ ...p, group: g })); setShowCustom(false); setCustomGroup(''); }}
+                style={{
+                  padding: '0.45rem 1.1rem',
+                  borderRadius: '999px',
+                  border: '1.5px solid',
+                  borderColor: formData.group === g ? 'var(--accent-color)' : 'rgba(255,255,255,0.15)',
+                  background: formData.group === g ? 'var(--accent-color)' : 'rgba(255,255,255,0.04)',
+                  color: formData.group === g ? 'white' : 'rgba(255,255,255,0.6)',
+                  fontWeight: formData.group === g ? '700' : '400',
+                  fontSize: '0.85rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+              >
+                {g === 'Free' ? '🆓' : '⭐'} {g}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => { setShowCustom(true); setFormData((p) => ({ ...p, group: customGroup })); }}
+              style={{
+                padding: '0.45rem 1.1rem',
+                borderRadius: '999px',
+                border: '1.5px solid',
+                borderColor: showCustom ? 'var(--accent-color)' : 'rgba(255,255,255,0.15)',
+                background: showCustom ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.04)',
+                color: showCustom ? 'white' : 'rgba(255,255,255,0.6)',
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                transition: 'all 0.2s'
+              }}
+            >
+              ✏️ Custom
+            </button>
+          </div>
+          {showCustom && (
+            <input
+              placeholder="e.g. VIP, Beta, Premium..."
+              value={customGroup}
+              onChange={(e) => { setCustomGroup(e.target.value); setFormData((p) => ({ ...p, group: e.target.value })); }}
+              style={{ marginTop: '0.5rem' }}
+            />
+          )}
+          {formData.group && (
+            <p style={{ marginTop: '0.4rem', fontSize: '0.78rem', color: 'rgba(255,255,255,0.35)' }}>
+              Selected: <strong style={{ color: 'var(--accent-color)' }}>{formData.group}</strong>
+            </p>
+          )}
+        </div>
+
+        <div className="input-group">
+          <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Cover Image</label>
+          <label
+            htmlFor="cover-img-input"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.6rem',
+              width: '100%',
+              minHeight: imgPreview ? 'auto' : '140px',
+              border: '2px dashed rgba(255,255,255,0.15)',
+              borderRadius: '12px',
+              cursor: 'pointer',
+              overflow: 'hidden',
+              background: 'rgba(255,255,255,0.03)',
+              transition: 'border-color 0.2s'
+            }}
+          >
+            {imgPreview ? (
+              <img
+                src={imgPreview}
+                alt="Cover preview"
+                style={{ width: '100%', maxHeight: '200px', objectFit: 'cover', borderRadius: '10px' }}
+              />
+            ) : (
+              <>
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.85rem' }}>
+                  {imgUploading ? 'Uploading…' : 'Click to upload cover image'}
+                </span>
+              </>
+            )}
+            {imgUploading && (
+              <span style={{ color: 'var(--accent-color)', fontSize: '0.8rem' }}>Uploading image…</span>
+            )}
+          </label>
+          <input
+            id="cover-img-input"
+            type="file"
+            accept="image/*"
+            onChange={handleImageUpload}
+            required={!formData.img}
+            style={{ display: 'none' }}
           />
+          {formData.img && (
+            <p style={{ marginTop: '0.4rem', fontSize: '0.75rem', color: 'rgba(255,255,255,0.3)', wordBreak: 'break-all' }}>
+              ✓ Uploaded
+            </p>
+          )}
         </div>
 
         <div className="input-group">
